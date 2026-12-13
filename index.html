@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteForce — Construction Manpower Monitoring</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-box">SF</div>
+      <div>
+        <h1>SiteForce</h1>
+        <p class="subtitle">Construction Manpower &amp; Daily Deployment Monitor</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <input type="date" id="reportDate" aria-label="Report Date" />
+      <button id="exportCsvBtn" class="btn btn-secondary" title="Export current view to CSV">Export CSV</button>
+      <button id="resetDemoBtn" class="btn btn-ghost" title="Reset sample data">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Manpower Summary">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Deployed Today</span>
+        <strong class="kpi-value" id="kpiTotal">0</strong>
+        <span class="kpi-sub" id="kpiPlannedDiff">vs 0 Planned</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Skilled / Technicians</span>
+        <strong class="kpi-value" id="kpiSkilled">0</strong>
+        <span class="kpi-sub" id="kpiSkilledPct">0% of workforce</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Unskilled / Helpers</span>
+        <strong class="kpi-value" id="kpiUnskilled">0</strong>
+        <span class="kpi-sub" id="kpiUnskilledPct">0% of workforce</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Est. Daily Wage Bill</span>
+        <strong class="kpi-value" id="kpiCost">₹0</strong>
+        <span class="kpi-sub" id="kpiOvertimeSub">Incl. 0 OT hrs</span>
+      </div>
+    </section>
+
+    <!-- Visual Trade Breakdown & Zone Distribution -->
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Trade-Wise Deployment (Actual vs Planned)</h2>
+          <span class="badge" id="tradeCountBadge">0 Trades</span>
+        </div>
+        <div id="tradeBars" class="bar-chart"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Site Zone / Front Allocation</h2>
+          <span class="badge" id="zoneCountBadge">0 Zones</span>
+        </div>
+        <div id="zoneSummary" class="zone-list"></div>
+      </div>
+    </section>
+
+    <!-- Entry Form & Manpower Log -->
+    <section class="workspace-grid">
+      <!-- Add / Update Manpower Log Form -->
+      <div class="panel form-panel">
+        <div class="panel-header">
+          <h2 id="formTitle">Log Daily Manpower</h2>
+        </div>
+        <form id="manpowerForm" autocomplete="off">
+          <input type="hidden" id="editId" />
+
+          <div class="form-group">
+            <label for="contractor">Contractor / Agency *</label>
+            <input type="text" id="contractor" placeholder="e.g., Shree Infra Engineers" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="zone">Work Front / Zone *</label>
+              <select id="zone" required>
+                <option value="Civil Foundation">Civil Foundation</option>
+                <option value="Crusher House">Crusher House</option>
+                <option value="Structural Erection">Structural Erection</option>
+                <option value="BOP Mechanical">BOP Mechanical</option>
+                <option value="Electrical &amp; Instrumentation">Electrical &amp; Instrumentation</option>
+                <option value="Material Yard">Material Yard</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="shift">Shift *</label>
+              <select id="shift" required>
+                <option value="General (08:00 - 17:00)">General (08:00 - 17:00)</option>
+                <option value="Day Shift (06:00 - 14:00)">Day Shift (06:00 - 14:00)</option>
+                <option value="Evening Shift (14:00 - 22:00)">Evening Shift (14:00 - 22:00)</option>
+                <option value="Night Shift (22:00 - 06:00)">Night Shift (22:00 - 06:00)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="trade">Trade / Category *</label>
+              <select id="trade" required>
+                <option value="Fitter / Millwright">Fitter / Millwright</option>
+                <option value="Rigger">Rigger</option>
+                <option value="Welder (TIG/ARC)">Welder (TIG/ARC)</option>
+                <option value="Gas Cutter">Gas Cutter</option>
+                <option value="Mason">Mason</option>
+                <option value="Bar Bender">Bar Bender</option>
+                <option value="Carpenter">Carpenter</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Crane / Hydra Operator">Crane / Hydra Operator</option>
+                <option value="Helper / Unskilled">Helper / Unskilled</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="skillLevel">Skill Class *</label>
+              <select id="skillLevel" required>
+                <option value="Skilled">Skilled</option>
+                <option value="Semi-Skilled">Semi-Skilled</option>
+                <option value="Unskilled">Unskilled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="plannedCount">Planned *</label>
+              <input type="number" id="plannedCount" min="0" value="10" required />
+            </div>
+            <div class="form-group">
+              <label for="actualCount">Actual Present *</label>
+              <input type="number" id="actualCount" min="0" value="8" required />
+            </div>
+            <div class="form-group">
+              <label for="dailyRate">Rate/Day (₹) *</label>
+              <input type="number" id="dailyRate" min="0" step="10" value="850" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="overtimeHrs">Total OT Hours</label>
+              <input type="number" id="overtimeHrs" min="0" step="0.5" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="safetyStatus">Toolbox / PPE Status</label>
+              <select id="safetyStatus">
+                <option value="Compliant">TBT Done &amp; 100% PPE</option>
+                <option value="Partial">Minor PPE Pending</option>
+                <option value="Hold">Safety Hold</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="remarks">Activity / Front Remarks</label>
+            <input type="text" id="remarks" placeholder="e.g., Hopper alignment &amp; bolting at Grid B4" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Add Entry</button>
+            <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Deployment Table -->
+      <div class="panel table-panel">
+        <div class="panel-header table-controls">
+          <h2>Daily Deployment Register</h2>
+          <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search contractor, trade, remarks..." />
+            <select id="filterZone">
+              <option value="ALL">All Zones</option>
+              <option value="Civil Foundation">Civil Foundation</option>
+              <option value="Crusher House">Crusher House</option>
+              <option value="Structural Erection">Structural Erection</option>
+              <option value="BOP Mechanical">BOP Mechanical</option>
+              <option value="Electrical &amp; Instrumentation">Electrical &amp; Instrumentation</option>
+              <option value="Material Yard">Material Yard</option>
+            </select>
+            <select id="filterSkill">
+              <option value="ALL">All Skill Classes</option>
+              <option value="Skilled">Skilled</option>
+              <option value="Semi-Skilled">Semi-Skilled</option>
+              <option value="Unskilled">Unskilled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="manpowerTable">
+            <thead>
+              <tr>
+                <th>Contractor &amp; Zone</th>
+                <th>Trade &amp; Shift</th>
+                <th>Skill</th>
+                <th class="num">Plan / Act</th>
+                <th class="num">OT Hrs</th>
+                <th class="num">Est. Cost</th>
+                <th>Safety</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="manpowerTbody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state hidden">
+          No manpower records found for this date or filter. Add an entry on the left.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SiteForce Construction Manpower Monitor &bull; Data stored locally in your browser (LocalStorage) &bull; Ready for GitHub + Vercel</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
